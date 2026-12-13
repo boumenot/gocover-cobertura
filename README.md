@@ -42,11 +42,19 @@ from [go tool cover](https://code.google.com/p/go.tools/) output.
 Installation
 ------------
 
-Requires Go 1.27.5 or later.
+Requires Go 1.26.0 or later. CI tests the latest patch releases of Go 1.26
+and Go 1.27.
 
 Just type the following to install the program and its dependencies:
 
     $ go get github.com/boumenot/gocover-cobertura
+
+### Release builds
+
+Build release binaries with the latest stable Go release, currently Go 1.27.5,
+while keeping the minimum supported version at Go 1.26:
+
+    $ GOTOOLCHAIN=go1.27.5 go build .
 
 Usage
 -----
