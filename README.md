@@ -42,6 +42,8 @@ from [go tool cover](https://code.google.com/p/go.tools/) output.
 Installation
 ------------
 
+Requires Go 1.27.5 or later.
+
 Just type the following to install the program and its dependencies:
 
     $ go get github.com/boumenot/gocover-cobertura
