@@ -9,14 +9,19 @@ on:
 jobs:
 
   build:
+    name: Go ${{ matrix.go-version }}
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        go-version: ['1.26.x', '1.27.x']
     steps:
     - uses: actions/checkout@v4
 
     - name: Set up Go
       uses: actions/setup-go@v5
       with:
-        go-version: '1.25'
+        go-version: ${{ matrix.go-version }}
+        check-latest: true
 
     - name: Test
       run: go test -v ./...
