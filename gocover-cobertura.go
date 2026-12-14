@@ -300,19 +300,21 @@ func (v *fileVisitor) Visit(node ast.Node) ast.Visitor {
 				continue
 			}
 			for i, val := range vs.Values {
-				funcLit, isFuncLit := val.(*ast.FuncLit)
-				if !isFuncLit {
-					continue
-				}
 				name := vs.Names[i].Name
-				class := v.classForFunc(nil)
-				// Use the FuncLit node for Pos/End so the range covers
-				// the function body, not the entire var declaration.
-				method := v.methodFromNode(funcLit, name)
-				method.LineRate = method.Lines.HitRate()
-				class.Methods = append(class.Methods, method)
-				class.Lines = append(class.Lines, method.Lines...)
-				class.LineRate = class.Lines.HitRate()
+				ast.Inspect(val, func(node ast.Node) bool {
+					funcLit, ok := node.(*ast.FuncLit)
+					if !ok {
+						return true
+					}
+					class := v.classForFunc(nil)
+					method := v.methodFromNode(funcLit, name)
+					method.LineRate = method.Lines.HitRate()
+					class.Methods = append(class.Methods, method)
+					class.Lines = append(class.Lines, method.Lines...)
+					class.LineRate = class.Lines.HitRate()
+					// Nested closures are already covered by this range.
+					return false
+				})
 			}
 		}
 		return nil

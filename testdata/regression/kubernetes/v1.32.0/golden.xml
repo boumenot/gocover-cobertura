@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage line-rate="0.4418401" branch-rate="0" version="" timestamp="0" lines-covered="12121" lines-valid="27433" branches-covered="0" branches-valid="0" complexity="0">
+<coverage line-rate="0.4417893" branch-rate="0" version="" timestamp="0" lines-covered="12128" lines-valid="27452" branches-covered="0" branches-valid="0" complexity="0">
   <sources>
     <source>$GOMODCACHE</source>
   </sources>
@@ -8037,9 +8037,9 @@
         </class>
       </classes>
     </package>
-    <package name="k8s.io/kubernetes/pkg/apis/core/helper" line-rate="0.3181818" branch-rate="0" complexity="0">
+    <package name="k8s.io/kubernetes/pkg/apis/core/helper" line-rate="0.32217574" branch-rate="0" complexity="0">
       <classes>
-        <class name="-" filename="pkg/apis/core/helper/helpers.go" line-rate="0.3181818" branch-rate="0" complexity="0">
+        <class name="-" filename="pkg/apis/core/helper/helpers.go" line-rate="0.32217574" branch-rate="0" complexity="0">
           <methods>
             <method name="IsHugePageResourceName" signature="" line-rate="1" branch-rate="0" complexity="0">
               <lines>
@@ -8094,6 +8094,45 @@
                 <line number="86" hits="0"></line>
                 <line number="87" hits="0"></line>
                 <line number="89" hits="0"></line>
+              </lines>
+            </method>
+            <method name="Semantic" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="95" hits="1"></line>
+                <line number="96" hits="1"></line>
+                <line number="97" hits="1"></line>
+                <line number="98" hits="1"></line>
+                <line number="99" hits="1"></line>
+                <line number="100" hits="1"></line>
+                <line number="101" hits="1"></line>
+              </lines>
+            </method>
+            <method name="Semantic" signature="" line-rate="0" branch-rate="0" complexity="0">
+              <lines>
+                <line number="102" hits="0"></line>
+                <line number="103" hits="0"></line>
+                <line number="104" hits="0"></line>
+              </lines>
+            </method>
+            <method name="Semantic" signature="" line-rate="0" branch-rate="0" complexity="0">
+              <lines>
+                <line number="105" hits="0"></line>
+                <line number="106" hits="0"></line>
+                <line number="107" hits="0"></line>
+              </lines>
+            </method>
+            <method name="Semantic" signature="" line-rate="0" branch-rate="0" complexity="0">
+              <lines>
+                <line number="108" hits="0"></line>
+                <line number="109" hits="0"></line>
+                <line number="110" hits="0"></line>
+              </lines>
+            </method>
+            <method name="Semantic" signature="" line-rate="0" branch-rate="0" complexity="0">
+              <lines>
+                <line number="111" hits="0"></line>
+                <line number="112" hits="0"></line>
+                <line number="113" hits="0"></line>
               </lines>
             </method>
             <method name="IsStandardResourceQuotaScope" signature="" line-rate="0" branch-rate="0" complexity="0">
@@ -8422,6 +8461,25 @@
             <line number="86" hits="0"></line>
             <line number="87" hits="0"></line>
             <line number="89" hits="0"></line>
+            <line number="95" hits="1"></line>
+            <line number="96" hits="1"></line>
+            <line number="97" hits="1"></line>
+            <line number="98" hits="1"></line>
+            <line number="99" hits="1"></line>
+            <line number="100" hits="1"></line>
+            <line number="101" hits="1"></line>
+            <line number="102" hits="0"></line>
+            <line number="103" hits="0"></line>
+            <line number="104" hits="0"></line>
+            <line number="105" hits="0"></line>
+            <line number="106" hits="0"></line>
+            <line number="107" hits="0"></line>
+            <line number="108" hits="0"></line>
+            <line number="109" hits="0"></line>
+            <line number="110" hits="0"></line>
+            <line number="111" hits="0"></line>
+            <line number="112" hits="0"></line>
+            <line number="113" hits="0"></line>
             <line number="125" hits="0"></line>
             <line number="126" hits="0"></line>
             <line number="127" hits="0"></line>
