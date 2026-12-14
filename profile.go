@@ -46,19 +46,32 @@ func ParseProfiles(in io.Reader, ignore *Ignore) ([]*Profile, error) {
 	// where the fields are: name.go:line.column,line.column numberOfStatements count
 	s := bufio.NewScanner(in)
 	mode := ""
+	lineNumber := 0
 	for s.Scan() {
+		lineNumber++
 		line := s.Text()
 		if mode == "" {
 			const p = "mode: "
 			if !strings.HasPrefix(line, p) || line == p {
-				return nil, fmt.Errorf("bad mode line: %v", line)
+				return nil, fmt.Errorf("line %d: bad mode line: %q", lineNumber, line)
 			}
 			mode = line[len(p):]
 			continue
 		}
+		if strings.TrimSpace(line) == "" {
+			continue
+		}
 		m := lineRe.FindStringSubmatch(line)
 		if m == nil {
-			continue
+			return nil, fmt.Errorf("line %d: malformed coverage record %q: expected filename:line.column,line.column statements count", lineNumber, line)
+		}
+		var fields [6]int
+		for i, value := range m[2:] {
+			n, err := strconv.Atoi(value)
+			if err != nil {
+				return nil, fmt.Errorf("line %d: malformed coverage record %q: %w", lineNumber, line, err)
+			}
+			fields[i] = n
 		}
 		fn := m[1]
 		if ignore.Match(fn, nil) {
@@ -73,16 +86,16 @@ func ParseProfiles(in io.Reader, ignore *Ignore) ([]*Profile, error) {
 			files[fn] = p
 		}
 		p.Blocks = append(p.Blocks, ProfileBlock{
-			StartLine: toInt(m[2]),
-			StartCol:  toInt(m[3]),
-			EndLine:   toInt(m[4]),
-			EndCol:    toInt(m[5]),
-			NumStmt:   toInt(m[6]),
-			Count:     toInt(m[7]),
+			StartLine: fields[0],
+			StartCol:  fields[1],
+			EndLine:   fields[2],
+			EndCol:    fields[3],
+			NumStmt:   fields[4],
+			Count:     fields[5],
 		})
 	}
 	if err := s.Err(); err != nil {
-		return nil, err
+		return nil, fmt.Errorf("line %d: reading coverage profile: %w", lineNumber+1, err)
 	}
 
 	for _, p := range files {
@@ -107,12 +120,4 @@ func (b blocksByStart) Less(i, j int) bool {
 	return bi.StartLine < bj.StartLine || bi.StartLine == bj.StartLine && bi.StartCol < bj.StartCol
 }
 
-var lineRe = regexp.MustCompile(`^(.+):([0-9]+).([0-9]+),([0-9]+).([0-9]+) ([0-9]+) ([0-9]+)$`)
-
-func toInt(s string) int {
-	i, err := strconv.Atoi(s)
-	if err != nil {
-		panic(err)
-	}
-	return i
-}
+var lineRe = regexp.MustCompile(`^(.+):([0-9]+)\.([0-9]+),([0-9]+)\.([0-9]+) ([0-9]+) ([0-9]+)$`)

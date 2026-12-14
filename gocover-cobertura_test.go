@@ -215,7 +215,94 @@ func TestConvertParseProfilesError(t *testing.T) {
 	}()
 	err := convert(strings.NewReader("invalid data"), pipe2wr, &Ignore{})
 	require.Error(t, err)
-	require.Equal(t, "bad mode line: invalid data", err.Error())
+	require.Equal(t, `line 1: bad mode line: "invalid data"`, err.Error())
+}
+
+func TestConvertMalformedRecords(t *testing.T) {
+	const valid = "example.org/demo/demo.go:10.2,12.3 1 0"
+	for _, record := range []string{
+		"example.org/demo/demo.go:10.2,12.3 1",
+		"not a coverage record",
+		"example.org/demo/demo.go:10x2,12y3 1 0",
+		"example.org/demo/demo.go:10.2,12.3 1 -1",
+		"example.org/demo/demo.go:10.2,12.3 1 0 extra",
+		"example.org/demo/demo.go:999999999999999999999999.2,12.3 1 0",
+		"example.org/demo/demo.go:10.2,12.3 1 999999999999999999999999",
+	} {
+		for _, before := range []bool{false, true} {
+			for _, strictMode := range []bool{false, true} {
+				t.Run(fmt.Sprintf("%s/before=%t/strict=%t", record, before, strictMode), func(t *testing.T) {
+					data := "mode: set\n" + record + "\n" + valid + "\n"
+					line := 2
+					if !before {
+						data = "mode: set\n" + valid + "\n\n" + record
+						line = 4
+					}
+					var out bytes.Buffer
+					var err error
+					if strictMode {
+						err = convertStrict(strings.NewReader(data), &out, &Ignore{})
+					} else {
+						err = convert(strings.NewReader(data), &out, &Ignore{})
+					}
+					require.ErrorContains(t, err, fmt.Sprintf("line %d:", line))
+					require.ErrorContains(t, err, record)
+					require.NotContains(t, err.Error(), "profile(s) skipped")
+					require.Empty(t, out.String())
+					profiles, err := ParseProfiles(strings.NewReader(data), &Ignore{Files: regexp.MustCompile("demo")})
+					require.Error(t, err, "ignored files must still have well-formed records")
+					require.Nil(t, profiles)
+				})
+			}
+		}
+	}
+}
+
+func TestParseProfilesBlankLinesAndFinalRecord(t *testing.T) {
+	for _, mode := range []string{"set", "count", "atomic"} {
+		for _, blanks := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/blanks=%t", mode, blanks), func(t *testing.T) {
+				data := "mode: " + mode + "\n"
+				if blanks {
+					data += "\n \t\n"
+				}
+				data += "example.org/demo/demo.go:10.2,12.3 1 7"
+				profiles, err := ParseProfiles(strings.NewReader(data), &Ignore{})
+				require.NoError(t, err)
+				require.Equal(t, []*Profile{{FileName: "example.org/demo/demo.go", Mode: mode,
+					Blocks: []ProfileBlock{{StartLine: 10, StartCol: 2, EndLine: 12, EndCol: 3, NumStmt: 1, Count: 7}},
+				}}, profiles)
+			})
+		}
+	}
+	profiles, err := ParseProfiles(strings.NewReader("mode: set\n\n \t\n"), &Ignore{})
+	require.NoError(t, err)
+	require.Empty(t, profiles)
+	_, err = ParseProfiles(strings.NewReader("\nmode: set\n"), &Ignore{})
+	require.ErrorContains(t, err, "line 1: bad mode line")
+}
+
+func TestConvertValidFinalRecord(t *testing.T) {
+	data, err := os.ReadFile("testdata/testdata_set.txt")
+	require.NoError(t, err)
+	for _, mode := range []string{"set", "count", "atomic"} {
+		for _, strictMode := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/strict=%t", mode, strictMode), func(t *testing.T) {
+				input := strings.Replace(string(data), "mode: set\n", "mode: "+mode+"\n\n \t\n", 1)
+				input = strings.TrimRight(input, "\n")
+				var out bytes.Buffer
+				if strictMode {
+					require.NoError(t, convertStrict(strings.NewReader(input), &out, &Ignore{}))
+				} else {
+					require.NoError(t, convert(strings.NewReader(input), &out, &Ignore{}))
+				}
+				var cov Coverage
+				require.NoError(t, xml.Unmarshal(out.Bytes(), &cov))
+				require.Positive(t, cov.LinesValid)
+				require.Positive(t, cov.LinesCovered)
+			})
+		}
+	}
 }
 
 func TestConvertOutputError(t *testing.T) {

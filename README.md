@@ -66,6 +66,15 @@ Usage
 
 Note that you should run this from the directory which holds your `go.mod` file.
 
+Malformed coverage records are fatal with or without `-strict`: conversion
+exits nonzero without emitting XML, and the error includes the 1-based input
+line number and offending record. This includes truncated records, invalid
+numeric fields, and numbers outside the supported integer range, even in
+ignored files. Empty or whitespace-only lines after the mode header are
+ignored; a blank line before the header is invalid. A final valid record
+does not need a trailing newline. These parse errors are distinct from
+unresolved-package warnings, which remain skips controlled by `-strict`.
+
 **Windows note:** PowerShell does not support the `<` operator for stdin
 redirection.  Use piping instead:
 
