@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"encoding/xml"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -16,6 +17,61 @@ import (
 )
 
 var SaveTestResults = false
+
+func TestPackageInitializerClosures(t *testing.T) {
+	for _, expression := range []string{
+		"%s", "(%s)()", "wrap(%s)", "handler(%s)", "[]func() int{%s}",
+	} {
+		for _, nonCode := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/non-code=%t", expression, nonCode), func(t *testing.T) {
+				dir := t.TempDir()
+				filename := filepath.Join(dir, "demo.go")
+				body := "func() int {\n if false {\n  return 0\n }\n\n return 42\n\n}"
+				require.NoError(t, os.WriteFile(filename, []byte("package demo\nvar Value = "+fmt.Sprintf(expression, body)+"\n"), 0o600))
+				profile := &Profile{FileName: "example.org/demo/demo.go", Mode: "set", Blocks: []ProfileBlock{
+					{StartLine: 2, StartCol: 13, EndLine: 3, EndCol: 11, Count: 1},
+					{StartLine: 3, StartCol: 11, EndLine: 5, EndCol: 3, Count: 0},
+					{StartLine: 7, StartCol: 2, EndLine: 9, EndCol: 2, Count: 1},
+				}}
+				pkg := &packages.Package{ID: "example.org/demo", GoFiles: []string{filename}, Module: &packages.Module{Path: "example.org/demo", Dir: dir}}
+				cov := &Coverage{}
+				_, err := cov.parseProfiles([]*Profile{profile}, map[string]*packages.Package{pkg.ID: pkg}, &Ignore{NonCodeLines: nonCode})
+				require.NoError(t, err)
+				require.Len(t, cov.Packages, 1)
+				require.Len(t, cov.Packages[0].Classes, 1)
+				class := cov.Packages[0].Classes[0]
+				require.Len(t, class.Methods, 1)
+				require.Equal(t, "Value", class.Methods[0].Name)
+				expected := int64(7)
+				uncovered := int64(2)
+				if nonCode {
+					expected = 4
+					uncovered = 1
+				}
+				require.Equal(t, expected, cov.LinesValid)
+				require.Equal(t, expected-uncovered, cov.LinesCovered)
+				require.Contains(t, class.Lines, &Line{Number: 4, Hits: 0})
+				require.Contains(t, class.Lines, &Line{Number: 7, Hits: 1})
+			})
+		}
+	}
+}
+
+func TestPackageInitializerNestedClosure(t *testing.T) {
+	dir := t.TempDir()
+	filename := filepath.Join(dir, "demo.go")
+	require.NoError(t, os.WriteFile(filename, []byte("package demo\nvar Value = (func() int {\n var inner = func() int {\n  return 42\n }\n return inner()\n})()\n"), 0o600))
+	profile := &Profile{FileName: "example.org/demo/demo.go", Mode: "set", Blocks: []ProfileBlock{
+		{StartLine: 2, StartCol: 24, EndLine: 7, EndCol: 2, Count: 1},
+	}}
+	pkg := &packages.Package{ID: "example.org/demo", GoFiles: []string{filename}, Module: &packages.Module{Path: "example.org/demo", Dir: dir}}
+	cov := &Coverage{}
+	_, err := cov.parseProfiles([]*Profile{profile}, map[string]*packages.Package{pkg.ID: pkg}, &Ignore{})
+	require.NoError(t, err)
+	require.Len(t, cov.Packages[0].Classes, 1)
+	require.Len(t, cov.Packages[0].Classes[0].Methods, 1)
+	require.Equal(t, int64(6), cov.LinesValid)
+}
 
 func Test_Main(t *testing.T) {
 	fname := filepath.Join(os.TempDir(), "stdout")

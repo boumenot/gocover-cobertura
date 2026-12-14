@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE coverage SYSTEM "http://cobertura.sourceforge.net/xml/coverage-04.dtd">
-<coverage line-rate="0.65338606" branch-rate="0" version="" timestamp="0" lines-covered="39818" lines-valid="60941" branches-covered="0" branches-valid="0" complexity="0">
+<coverage line-rate="0.65334886" branch-rate="0" version="" timestamp="0" lines-covered="39868" lines-valid="61021" branches-covered="0" branches-valid="0" complexity="0">
   <sources>
     <source>$GOMODCACHE</source>
   </sources>
@@ -2369,7 +2369,7 @@
         </class>
       </classes>
     </package>
-    <package name="github.com/prometheus/prometheus/cmd/promtool" line-rate="0.47046927" branch-rate="0" complexity="0">
+    <package name="github.com/prometheus/prometheus/cmd/promtool" line-rate="0.4689516" branch-rate="0" complexity="0">
       <classes>
         <class name="QueryAnalyzeConfig" filename="cmd/promtool/analyze.go" line-rate="0" branch-rate="0" complexity="0">
           <methods>
@@ -3261,7 +3261,7 @@
             <line number="65" hits="0"></line>
           </lines>
         </class>
-        <class name="-" filename="cmd/promtool/main.go" line-rate="0.6090794" branch-rate="0" complexity="0">
+        <class name="-" filename="cmd/promtool/main.go" line-rate="0.60299623" branch-rate="0" complexity="0">
           <methods>
             <method name="init" signature="" line-rate="1" branch-rate="0" complexity="0">
               <lines>
@@ -4015,6 +4015,18 @@
                 <line number="1088" hits="1"></line>
                 <line number="1089" hits="1"></line>
                 <line number="1092" hits="1"></line>
+              </lines>
+            </method>
+            <method name="pprofEndpoints" signature="" line-rate="0" branch-rate="0" complexity="0">
+              <lines>
+                <line number="1111" hits="0"></line>
+                <line number="1112" hits="0"></line>
+                <line number="1113" hits="0"></line>
+                <line number="1114" hits="0"></line>
+                <line number="1116" hits="0"></line>
+                <line number="1117" hits="0"></line>
+                <line number="1118" hits="0"></line>
+                <line number="1121" hits="0"></line>
               </lines>
             </method>
             <method name="debugPprof" signature="" line-rate="0" branch-rate="0" complexity="0">
@@ -4848,6 +4860,14 @@
             <line number="1088" hits="1"></line>
             <line number="1089" hits="1"></line>
             <line number="1092" hits="1"></line>
+            <line number="1111" hits="0"></line>
+            <line number="1112" hits="0"></line>
+            <line number="1113" hits="0"></line>
+            <line number="1114" hits="0"></line>
+            <line number="1116" hits="0"></line>
+            <line number="1117" hits="0"></line>
+            <line number="1118" hits="0"></line>
+            <line number="1121" hits="0"></line>
             <line number="1140" hits="0"></line>
             <line number="1141" hits="0"></line>
             <line number="1142" hits="0"></line>
@@ -34137,7 +34157,7 @@
         </class>
       </classes>
     </package>
-    <package name="github.com/prometheus/prometheus/model/textparse" line-rate="0.85330945" branch-rate="0" complexity="0">
+    <package name="github.com/prometheus/prometheus/model/textparse" line-rate="0.853506" branch-rate="0" complexity="0">
       <classes>
         <class name="-" filename="model/textparse/interface.go" line-rate="1" branch-rate="0" complexity="0">
           <methods>
@@ -38253,8 +38273,15 @@
             <line number="483" hits="1"></line>
           </lines>
         </class>
-        <class name="-" filename="model/textparse/protobufparse.go" line-rate="0.82222223" branch-rate="0" complexity="0">
+        <class name="-" filename="model/textparse/protobufparse.go" line-rate="0.8333333" branch-rate="0" complexity="0">
           <methods>
+            <method name="floatFormatBufPool" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="41" hits="1"></line>
+                <line number="43" hits="1"></line>
+                <line number="44" hits="1"></line>
+              </lines>
+            </method>
             <method name="NewProtobufParser" signature="" line-rate="1" branch-rate="0" complexity="0">
               <lines>
                 <line number="94" hits="1"></line>
@@ -38318,6 +38345,9 @@
             </method>
           </methods>
           <lines>
+            <line number="41" hits="1"></line>
+            <line number="43" hits="1"></line>
+            <line number="44" hits="1"></line>
             <line number="94" hits="1"></line>
             <line number="95" hits="1"></line>
             <line number="96" hits="1"></line>
@@ -71741,7 +71771,7 @@
         </class>
       </classes>
     </package>
-    <package name="github.com/prometheus/prometheus/promql/parser" line-rate="0.84689" branch-rate="0" complexity="0">
+    <package name="github.com/prometheus/prometheus/promql/parser" line-rate="0.8470119" branch-rate="0" complexity="0">
       <classes>
         <class name="EvalStmt" filename="promql/parser/ast.go" line-rate="0" branch-rate="0" complexity="0">
           <methods>
@@ -75729,8 +75759,14 @@
             <line number="1013" hits="1"></line>
           </lines>
         </class>
-        <class name="-" filename="promql/parser/parse.go" line-rate="0.6511628" branch-rate="0" complexity="0">
+        <class name="-" filename="promql/parser/parse.go" line-rate="0.65909094" branch-rate="0" complexity="0">
           <methods>
+            <method name="parserPool" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="37" hits="1"></line>
+                <line number="38" hits="1"></line>
+              </lines>
+            </method>
             <method name="WithFunctions" signature="" line-rate="1" branch-rate="0" complexity="0">
               <lines>
                 <line number="68" hits="1"></line>
@@ -75863,6 +75899,8 @@
             </method>
           </methods>
           <lines>
+            <line number="37" hits="1"></line>
+            <line number="38" hits="1"></line>
             <line number="68" hits="1"></line>
             <line number="69" hits="1"></line>
             <line number="70" hits="1"></line>
@@ -103807,7 +103845,7 @@
         </class>
       </classes>
     </package>
-    <package name="github.com/prometheus/prometheus/tsdb" line-rate="0.86949617" branch-rate="0" complexity="0">
+    <package name="github.com/prometheus/prometheus/tsdb" line-rate="0.8702827" branch-rate="0" complexity="0">
       <classes>
         <class name="BlockMetaCompaction" filename="tsdb/block.go" line-rate="0.85714287" branch-rate="0" complexity="0">
           <methods>
@@ -119907,8 +119945,106 @@
             <line number="137" hits="1"></line>
           </lines>
         </class>
-        <class name="-" filename="tsdb/testutil.go" line-rate="0.9324324" branch-rate="0" complexity="0">
+        <class name="-" filename="tsdb/testutil.go" line-rate="0.95689654" branch-rate="0" complexity="0">
           <methods>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="56" hits="1"></line>
+                <line number="57" hits="1"></line>
+                <line number="58" hits="1"></line>
+                <line number="59" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="61" hits="1"></line>
+                <line number="62" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="67" hits="1"></line>
+                <line number="68" hits="1"></line>
+                <line number="69" hits="1"></line>
+                <line number="70" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="72" hits="1"></line>
+                <line number="73" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="78" hits="1"></line>
+                <line number="79" hits="1"></line>
+                <line number="80" hits="1"></line>
+                <line number="81" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="83" hits="1"></line>
+                <line number="84" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="89" hits="1"></line>
+                <line number="90" hits="1"></line>
+                <line number="91" hits="1"></line>
+                <line number="92" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="94" hits="1"></line>
+                <line number="95" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="100" hits="1"></line>
+                <line number="101" hits="1"></line>
+                <line number="102" hits="1"></line>
+                <line number="103" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="105" hits="1"></line>
+                <line number="106" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="111" hits="1"></line>
+                <line number="112" hits="1"></line>
+                <line number="113" hits="1"></line>
+                <line number="114" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="116" hits="1"></line>
+                <line number="117" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="122" hits="1"></line>
+                <line number="123" hits="1"></line>
+                <line number="124" hits="1"></line>
+                <line number="125" hits="1"></line>
+              </lines>
+            </method>
+            <method name="sampleTypeScenarios" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="127" hits="1"></line>
+                <line number="128" hits="1"></line>
+              </lines>
+            </method>
             <method name="requireEqualSeries" signature="" line-rate="1" branch-rate="0" complexity="0">
               <lines>
                 <line number="134" hits="1"></line>
@@ -120001,6 +120137,48 @@
             </method>
           </methods>
           <lines>
+            <line number="56" hits="1"></line>
+            <line number="57" hits="1"></line>
+            <line number="58" hits="1"></line>
+            <line number="59" hits="1"></line>
+            <line number="61" hits="1"></line>
+            <line number="62" hits="1"></line>
+            <line number="67" hits="1"></line>
+            <line number="68" hits="1"></line>
+            <line number="69" hits="1"></line>
+            <line number="70" hits="1"></line>
+            <line number="72" hits="1"></line>
+            <line number="73" hits="1"></line>
+            <line number="78" hits="1"></line>
+            <line number="79" hits="1"></line>
+            <line number="80" hits="1"></line>
+            <line number="81" hits="1"></line>
+            <line number="83" hits="1"></line>
+            <line number="84" hits="1"></line>
+            <line number="89" hits="1"></line>
+            <line number="90" hits="1"></line>
+            <line number="91" hits="1"></line>
+            <line number="92" hits="1"></line>
+            <line number="94" hits="1"></line>
+            <line number="95" hits="1"></line>
+            <line number="100" hits="1"></line>
+            <line number="101" hits="1"></line>
+            <line number="102" hits="1"></line>
+            <line number="103" hits="1"></line>
+            <line number="105" hits="1"></line>
+            <line number="106" hits="1"></line>
+            <line number="111" hits="1"></line>
+            <line number="112" hits="1"></line>
+            <line number="113" hits="1"></line>
+            <line number="114" hits="1"></line>
+            <line number="116" hits="1"></line>
+            <line number="117" hits="1"></line>
+            <line number="122" hits="1"></line>
+            <line number="123" hits="1"></line>
+            <line number="124" hits="1"></line>
+            <line number="125" hits="1"></line>
+            <line number="127" hits="1"></line>
+            <line number="128" hits="1"></line>
             <line number="134" hits="1"></line>
             <line number="135" hits="1"></line>
             <line number="136" hits="1"></line>
@@ -129265,7 +129443,7 @@
         </class>
       </classes>
     </package>
-    <package name="github.com/prometheus/prometheus/tsdb/index" line-rate="0.76353455" branch-rate="0" complexity="0">
+    <package name="github.com/prometheus/prometheus/tsdb/index" line-rate="0.76397514" branch-rate="0" complexity="0">
       <classes>
         <class name="indexWriterSeriesSlice" filename="tsdb/index/index.go" line-rate="0" branch-rate="0" complexity="0">
           <methods>
@@ -131857,12 +132035,19 @@
             <line number="2060" hits="1"></line>
           </lines>
         </class>
-        <class name="-" filename="tsdb/index/postings.go" line-rate="0.9425287" branch-rate="0" complexity="0">
+        <class name="-" filename="tsdb/index/postings.go" line-rate="0.9444444" branch-rate="0" complexity="0">
           <methods>
             <method name="AllPostingsKey" signature="" line-rate="1" branch-rate="0" complexity="0">
               <lines>
                 <line number="41" hits="1"></line>
                 <line number="42" hits="1"></line>
+              </lines>
+            </method>
+            <method name="ensureOrderBatchPool" signature="" line-rate="1" branch-rate="0" complexity="0">
+              <lines>
+                <line number="50" hits="1"></line>
+                <line number="51" hits="1"></line>
+                <line number="52" hits="1"></line>
               </lines>
             </method>
             <method name="NewMemPostings" signature="" line-rate="1" branch-rate="0" complexity="0">
@@ -132022,6 +132207,9 @@
           <lines>
             <line number="41" hits="1"></line>
             <line number="42" hits="1"></line>
+            <line number="50" hits="1"></line>
+            <line number="51" hits="1"></line>
+            <line number="52" hits="1"></line>
             <line number="84" hits="1"></line>
             <line number="85" hits="1"></line>
             <line number="86" hits="1"></line>
@@ -147273,8 +147461,63 @@
         </class>
       </classes>
     </package>
-    <package name="github.com/prometheus/prometheus/web/ui" line-rate="NaN" branch-rate="0" complexity="0">
-      <classes></classes>
+    <package name="github.com/prometheus/prometheus/web/ui" line-rate="0" branch-rate="0" complexity="0">
+      <classes>
+        <class name="-" filename="web/ui/ui.go" line-rate="0" branch-rate="0" complexity="0">
+          <methods>
+            <method name="Assets" signature="" line-rate="0" branch-rate="0" complexity="0">
+              <lines>
+                <line number="30" hits="0"></line>
+                <line number="31" hits="0"></line>
+                <line number="32" hits="0"></line>
+                <line number="33" hits="0"></line>
+                <line number="35" hits="0"></line>
+                <line number="36" hits="0"></line>
+                <line number="37" hits="0"></line>
+                <line number="39" hits="0"></line>
+                <line number="40" hits="0"></line>
+                <line number="42" hits="0"></line>
+                <line number="43" hits="0"></line>
+                <line number="45" hits="0"></line>
+                <line number="48" hits="0"></line>
+                <line number="49" hits="0"></line>
+                <line number="50" hits="0"></line>
+                <line number="51" hits="0"></line>
+                <line number="52" hits="0"></line>
+                <line number="53" hits="0"></line>
+                <line number="54" hits="0"></line>
+                <line number="55" hits="0"></line>
+                <line number="59" hits="0"></line>
+                <line number="60" hits="0"></line>
+              </lines>
+            </method>
+          </methods>
+          <lines>
+            <line number="30" hits="0"></line>
+            <line number="31" hits="0"></line>
+            <line number="32" hits="0"></line>
+            <line number="33" hits="0"></line>
+            <line number="35" hits="0"></line>
+            <line number="36" hits="0"></line>
+            <line number="37" hits="0"></line>
+            <line number="39" hits="0"></line>
+            <line number="40" hits="0"></line>
+            <line number="42" hits="0"></line>
+            <line number="43" hits="0"></line>
+            <line number="45" hits="0"></line>
+            <line number="48" hits="0"></line>
+            <line number="49" hits="0"></line>
+            <line number="50" hits="0"></line>
+            <line number="51" hits="0"></line>
+            <line number="52" hits="0"></line>
+            <line number="53" hits="0"></line>
+            <line number="54" hits="0"></line>
+            <line number="55" hits="0"></line>
+            <line number="59" hits="0"></line>
+            <line number="60" hits="0"></line>
+          </lines>
+        </class>
+      </classes>
     </package>
   </packages>
 </coverage>
