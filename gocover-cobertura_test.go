@@ -154,11 +154,63 @@ func TestParseProfileDoesNotExist(t *testing.T) {
 	}
 
 	_, err := v.parseProfile(&profile, &pkg, &Ignore{})
-	require.Error(t, err)
+	require.NoError(t, err)
+}
 
-	if !strings.Contains(err.Error(), "unable to determine file path") {
-		t.Error(err.Error())
+func TestConvertBuildExcludedFiles(t *testing.T) {
+	for _, excluded := range []string{"integration.go", "platform_windows.go", "platform_linux.go"} {
+		if strings.Contains(excluded, "_"+runtime.GOOS+".go") {
+			continue
+		}
+		t.Run(excluded, func(t *testing.T) {
+			dir := t.TempDir()
+			require.NoError(t, os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module example.org/tagged\n\ngo 1.26.0\n"), 0o600))
+			require.NoError(t, os.WriteFile(filepath.Join(dir, "plain.go"), []byte("package tagged\nfunc Plain() int { return 1 }\n"), 0o600))
+			source := "package tagged\nfunc Excluded() int { return 2 }\n"
+			line := 2
+			if excluded == "integration.go" {
+				source = "//go:build integration\n\n" + source
+				line = 4
+			}
+			require.NoError(t, os.WriteFile(filepath.Join(dir, excluded), []byte(source), 0o600))
+			t.Setenv("GOFLAGS", "")
+			data := fmt.Sprintf("mode: set\nexample.org/tagged/plain.go:2.18,2.30 1 1\nexample.org/tagged/%s:%d.21,%d.33 1 0\n", excluded, line, line)
+			warnings, err := os.CreateTemp(t.TempDir(), "warnings")
+			require.NoError(t, err)
+			defer warnings.Close()
+			original := os.Stderr
+			os.Stderr = warnings
+			defer func() { os.Stderr = original }()
+			var out bytes.Buffer
+			skipped, err := convertInternal(strings.NewReader(data), &out, &Ignore{}, dir)
+			require.NoError(t, err)
+			require.Equal(t, 1, skipped)
+			var cov Coverage
+			require.NoError(t, xml.Unmarshal(out.Bytes(), &cov))
+			require.Equal(t, int64(1), cov.LinesValid)
+			require.Equal(t, int64(1), cov.LinesCovered)
+			require.ErrorContains(t, convertStrict(strings.NewReader(data), io.Discard, &Ignore{}, dir), "1 profile(s) skipped")
+			warningData, err := os.ReadFile(warnings.Name())
+			require.NoError(t, err)
+			require.Contains(t, string(warningData), "warning: skipping profile example.org/tagged/"+excluded)
+			require.Contains(t, string(warningData), "build tags")
+			if excluded == "integration.go" {
+				t.Setenv("GOFLAGS", "-tags=integration")
+				require.NoError(t, convertStrict(strings.NewReader(data), io.Discard, &Ignore{}, dir))
+			}
+		})
 	}
+}
+
+func TestParseProfileInvalidSource(t *testing.T) {
+	dir := t.TempDir()
+	filename := filepath.Join(dir, "broken.go")
+	require.NoError(t, os.WriteFile(filename, []byte("package broken\nfunc {\n"), 0o600))
+	pkg := &packages.Package{GoFiles: []string{filename}, Module: &packages.Module{Path: "example.org/broken"}}
+	cov := &Coverage{}
+	skipped, err := cov.parseProfile(&Profile{FileName: "example.org/broken/broken.go"}, pkg, &Ignore{})
+	require.Error(t, err)
+	require.False(t, skipped)
 }
 
 func TestParseProfileNotReadable(t *testing.T) {
