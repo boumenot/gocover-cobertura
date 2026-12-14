@@ -17,6 +17,7 @@ type Ignore struct {
 	cache          map[string]bool
 }
 
+// Match uses the full profile filename for both regex matching and cached decisions.
 func (i *Ignore) Match(fileName string, data []byte) (ret bool) {
 	fileName = strings.ReplaceAll(fileName, "\\", "/")
 
