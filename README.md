@@ -133,8 +133,8 @@ Some flags can be passed (each flag should only be used once):
 
 - `-strict`
 
-  exit with an error if any profiles are skipped due to missing package
-  or module information.  By default, skipped profiles produce warnings
+  exit with an error if any profiles are skipped due to missing package,
+  module, or source-file information. By default, skipped profiles produce warnings
   on stderr but the tool exits successfully.  Use this flag in CI
   pipelines to catch silent data loss:
 
@@ -186,6 +186,10 @@ The package was resolved but a specific source file was not found.  This
 typically happens when the coverage profile was generated on a different
 platform (e.g. `_windows.go` files in a profile generated on Windows, but
 the converter is running on Linux).  These files are safely skipped.
+Default conversion preserves the remaining coverage; `-strict` rejects the
+incomplete report. Matching `GOFLAGS` build tags and `GOOS`/`GOARCH` to the
+profile's build environment makes excluded files available. Source files that
+are found but cannot be read or parsed remain fatal errors in both modes.
 
 ### Package-level closures
 

@@ -73,14 +73,14 @@ func convert(in io.Reader, out io.Writer, ignore *Ignore, pkgDir ...string) erro
 }
 
 // convertStrict is like convert but returns an error if any profiles
-// were skipped due to missing package/module information.
+// were skipped due to missing package/module information or source files.
 func convertStrict(in io.Reader, out io.Writer, ignore *Ignore, pkgDir ...string) error {
 	skipped, err := convertInternal(in, out, ignore, pkgDir...)
 	if err != nil {
 		return err
 	}
 	if skipped > 0 {
-		return fmt.Errorf("%d profile(s) skipped due to missing package/module information", skipped)
+		return fmt.Errorf("%d profile(s) skipped due to missing package/module information or source files", skipped)
 	}
 	return nil
 }
@@ -197,7 +197,8 @@ func (cov *Coverage) parseProfile(profile *Profile, pkgPkg *packages.Package, ig
 	fileName := profile.FileName[len(pkgPkg.Module.Path)+1:]
 	absFilePath, err := findAbsFilePath(pkgPkg, profile.FileName)
 	if err != nil {
-		return false, err
+		fmt.Fprintf(os.Stderr, "warning: skipping profile %s: %s; check matching build tags (GOFLAGS) and target GOOS/GOARCH\n", profile.FileName, err)
+		return true, nil
 	}
 
 	fset := token.NewFileSet()
