@@ -210,6 +210,14 @@ count the number of branch arms at a decision point.  Reporting inaccurate
 branch coverage would be worse than reporting none, so this tool leaves
 branch-rate at 0.
 
+### Line coverage with no measured lines
+
+Methods, classes, packages, and reports with no measured lines have
+`line-rate="0"`, not an undefined or perfect rate. This includes header-only
+profiles and profiles whose files are all filtered out. Empty reports retain
+`lines-valid="0"` and `lines-covered="0"`; no covered lines are invented.
+Nonempty rates remain the fraction of measured lines with hits.
+
 Regression Tests
 ----------------
 

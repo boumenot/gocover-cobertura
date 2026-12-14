@@ -111,23 +111,107 @@ func TestConvertOutputError(t *testing.T) {
 }
 
 func TestConvertEmpty(t *testing.T) {
-	data := `mode: set`
+	for _, test := range []struct {
+		name string
+		data string
+	}{
+		{name: "header-only", data: "mode: set\n"},
+		{name: "all-files-filtered", data: "mode: set\nexample.org/demo/demo.go:2.1,2.20 1 1\n"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var out bytes.Buffer
+			require.NoError(t, convert(strings.NewReader(test.data), &out, &Ignore{Files: regexp.MustCompile(`.*`)}))
+			require.NotContains(t, out.String(), "NaN")
+			require.NotContains(t, out.String(), "Inf")
+			var cov Coverage
+			require.NoError(t, xml.Unmarshal(out.Bytes(), &cov))
+			require.Equal(t, "coverage", cov.XMLName.Local)
+			require.Nil(t, cov.Sources)
+			require.Nil(t, cov.Packages)
+			require.Zero(t, cov.LineRate)
+			require.Zero(t, cov.LinesValid)
+			require.Zero(t, cov.LinesCovered)
+		})
+	}
+}
 
-	pipe2rd, pipe2wr := io.Pipe()
-	var readErr error
-	go func() {
-		readErr = convert(strings.NewReader(data), pipe2wr, &Ignore{})
-	}()
+func TestHitRate(t *testing.T) {
+	for _, test := range []struct {
+		name    string
+		lines   Lines
+		covered int64
+		rate    float32
+	}{
+		{name: "nil"},
+		{name: "empty", lines: Lines{}},
+		{name: "uncovered", lines: Lines{{Number: 1}}},
+		{name: "covered", lines: Lines{{Number: 1, Hits: 3}}, covered: 1, rate: 1},
+		{name: "partial", lines: Lines{{Number: 1, Hits: 2}, {Number: 2}, {Number: 3}}, covered: 1, rate: float32(1) / 3},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			method := &Method{Lines: test.lines}
+			class := &Class{Methods: []*Method{{}, method}}
+			pkg := &Package{Classes: []*Class{{}, class}}
+			cov := &Coverage{Packages: []*Package{{}, pkg}}
+			for _, scope := range []struct {
+				name    string
+				rate    float32
+				valid   int64
+				covered int64
+			}{
+				{"lines", test.lines.HitRate(), test.lines.NumLines(), test.lines.NumLinesWithHits()},
+				{"method", method.HitRate(), method.NumLines(), method.NumLinesWithHits()},
+				{"class", class.HitRate(), class.NumLines(), class.NumLinesWithHits()},
+				{"package", pkg.HitRate(), pkg.NumLines(), pkg.NumLinesWithHits()},
+				{"report", cov.HitRate(), cov.NumLines(), cov.NumLinesWithHits()},
+			} {
+				t.Run(scope.name, func(t *testing.T) {
+					require.Equal(t, test.rate, scope.rate)
+					require.Equal(t, int64(len(test.lines)), scope.valid)
+					require.Equal(t, test.covered, scope.covered)
+				})
+			}
+		})
+	}
+}
 
-	v := Coverage{}
-	dec := xml.NewDecoder(pipe2rd)
-	err := dec.Decode(&v)
-	require.NoError(t, readErr)
-	require.NoError(t, err)
-
-	require.Equal(t, "coverage", v.XMLName.Local)
-	require.Nil(t, v.Sources)
-	require.Nil(t, v.Packages)
+func TestParseProfilesEmptyRates(t *testing.T) {
+	dir := t.TempDir()
+	filename := filepath.Join(dir, "demo.go")
+	require.NoError(t, os.WriteFile(filename, []byte("package demo\ntype Empty struct{}\nfunc (Empty) Run() {}\nfunc Full() int { return 1 }\n"), 0o600))
+	pkg := &packages.Package{ID: "example.org/demo", GoFiles: []string{filename}, Module: &packages.Module{Path: "example.org/demo", Dir: dir}}
+	for _, measured := range []bool{false, true} {
+		t.Run(fmt.Sprintf("measured=%t", measured), func(t *testing.T) {
+			profile := &Profile{FileName: "example.org/demo/demo.go", Mode: "set"}
+			var expected int64
+			if measured {
+				profile.Blocks = []ProfileBlock{{StartLine: 4, StartCol: 17, EndLine: 4, EndCol: 27, Count: 1}}
+				expected = 1
+			}
+			cov := &Coverage{}
+			_, err := cov.parseProfiles([]*Profile{profile}, map[string]*packages.Package{pkg.ID: pkg}, &Ignore{})
+			require.NoError(t, err)
+			require.Equal(t, expected, cov.LinesValid)
+			require.Equal(t, expected, cov.LinesCovered)
+			require.Equal(t, float32(expected), cov.LineRate)
+			require.Len(t, cov.Packages, 1)
+			require.Equal(t, float32(expected), cov.Packages[0].LineRate)
+			require.Len(t, cov.Packages[0].Classes, 2)
+			for _, class := range cov.Packages[0].Classes {
+				require.Len(t, class.Methods, 1)
+				rate := float32(0)
+				if measured && class.Name != "Empty" {
+					rate = 1
+				}
+				require.Equal(t, rate, class.LineRate)
+				require.Equal(t, rate, class.Methods[0].LineRate)
+			}
+			data, err := xml.Marshal(cov)
+			require.NoError(t, err)
+			require.NotContains(t, string(data), "NaN")
+			require.NotContains(t, string(data), "Inf")
+		})
+	}
 }
 
 func TestParseProfileNilPackages(t *testing.T) {
