@@ -211,7 +211,7 @@ func (cov *Coverage) parseProfile(profile *Profile, pkgPkg *packages.Package, ig
 		return false, err
 	}
 
-	if ignore.Match(fileName, data) {
+	if ignore.Match(profile.FileName, data) {
 		return false, nil
 	}
 
