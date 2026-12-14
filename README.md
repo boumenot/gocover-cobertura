@@ -203,6 +203,15 @@ Package-level function literals are included even when nested in initializer
 calls, conversions, or composite literals. Nested closures within a function
 are counted with the enclosing function, not as additional methods.
 
+### Shared source lines
+
+Each class emits a physical source line once, even when multiple methods share
+it. Class and report totals use these unique class lines, while method details
+retain their own coverage. In `set` mode a shared line is covered if any of its
+blocks ran; `count` and `atomic` modes sum each contributing profile block once
+per class. The same applies with `-by-files`; lines from different files remain
+separate.
+
 ### Branch coverage is always 0
 
 The Cobertura format supports branch coverage (`branch-rate`, `branch="true"`

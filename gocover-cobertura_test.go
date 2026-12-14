@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -17,6 +18,123 @@ import (
 )
 
 var SaveTestResults = false
+
+func TestConvertSameLineFunctions(t *testing.T) {
+	dir := t.TempDir()
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "go.mod"), []byte("module example.org/demo\n\ngo 1.26.0\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "demo.go"), []byte("package demo\n\nvar A, B = func() int { return 1 }, func() int { return 2 }\n"), 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(dir, "demo_test.go"), []byte("package demo\nimport \"testing\"\nfunc TestA(t *testing.T) { for range 3 { if A() != 1 { t.Fatal(\"unexpected value\") } } }\n"), 0o600))
+	for _, mode := range []string{"set", "count", "atomic"} {
+		t.Run(mode, func(t *testing.T) {
+			profile := filepath.Join(dir, "coverage.txt")
+			cmd := exec.Command("go", "test", "-covermode="+mode, "-coverprofile="+profile, ".")
+			cmd.Dir = dir
+			output, err := cmd.CombinedOutput()
+			require.NoError(t, err, "%s", output)
+			data, err := os.ReadFile(profile)
+			require.NoError(t, err)
+			var out bytes.Buffer
+			require.NoError(t, convertStrict(bytes.NewReader(data), &out, &Ignore{}, dir))
+			var cov Coverage
+			require.NoError(t, xml.Unmarshal(out.Bytes(), &cov))
+			require.Equal(t, int64(1), cov.LinesValid)
+			require.Equal(t, int64(1), cov.LinesCovered)
+			require.Equal(t, float32(1), cov.LineRate)
+			require.Len(t, cov.Packages, 1)
+			require.Len(t, cov.Packages[0].Classes, 1)
+			class := cov.Packages[0].Classes[0]
+			hits := int64(3)
+			if mode == "set" {
+				hits = 1
+			}
+			require.Equal(t, Lines{{Number: 3, Hits: hits}}, class.Lines)
+			require.Len(t, class.Methods, 2)
+			require.Equal(t, Lines{{Number: 3, Hits: hits}}, class.Methods[0].Lines)
+			require.Equal(t, Lines{{Number: 3}}, class.Methods[1].Lines)
+		})
+	}
+}
+
+func TestClassSharedLines(t *testing.T) {
+	originalByFiles := byFiles
+	t.Cleanup(func() { byFiles = originalByFiles })
+	for _, mode := range []string{"set", "count", "atomic"} {
+		for _, groupByFiles := range []bool{false, true} {
+			for _, sharedBlock := range []bool{false, true} {
+				for _, declaration := range []string{
+					"var A, B = func() int { return 1 }, func() int { return 2 }",
+					"func A() int { return 1 }; func B() int { return 2 }",
+					"var A, B = func() int { inner := func() int { return 1 }; return inner() }, func() int { return 2 }",
+				} {
+					t.Run(fmt.Sprintf("%s/by-files=%t/shared-block=%t/%s", mode, groupByFiles, sharedBlock, declaration), func(t *testing.T) {
+						byFiles = groupByFiles
+						dir := t.TempDir()
+						pkg := &packages.Package{ID: "example.org/demo", Module: &packages.Module{Path: "example.org/demo", Dir: dir}}
+						var profiles []*Profile
+						hits := 3
+						if mode == "set" {
+							hits = 1
+						}
+						for _, name := range []string{"a.go", "b.go"} {
+							filename := filepath.Join(dir, name)
+							source := "package demo\n\n" + declaration + "\nfunc Miss() int { return 0 }\n"
+							require.NoError(t, os.WriteFile(filename, []byte(source), 0o600))
+							pkg.GoFiles = append(pkg.GoFiles, filename)
+							profile := &Profile{FileName: pkg.ID + "/" + name, Mode: mode}
+							if sharedBlock {
+								profile.Blocks = append(profile.Blocks, ProfileBlock{StartLine: 3, StartCol: 1, EndLine: 3, EndCol: len(declaration) + 1, Count: hits})
+							}
+							endCol := strings.LastIndex(declaration, ",") + 1
+							if strings.HasPrefix(declaration, "func ") {
+								endCol = strings.Index(declaration, ";") + 1
+							}
+							profile.Blocks = append(profile.Blocks,
+								ProfileBlock{StartLine: 3, StartCol: strings.Index(declaration, "{") + 1, EndLine: 3, EndCol: endCol, Count: hits},
+								ProfileBlock{StartLine: 3, StartCol: strings.LastIndex(declaration, "{") + 1, EndLine: 3, EndCol: len(declaration) + 1},
+								ProfileBlock{StartLine: 4, StartCol: 17, EndLine: 4, EndCol: 28},
+							)
+							profiles = append(profiles, profile)
+						}
+						cov := &Coverage{}
+						_, err := cov.parseProfiles(profiles, map[string]*packages.Package{pkg.ID: pkg}, &Ignore{})
+						require.NoError(t, err)
+						data, err := xml.Marshal(cov)
+						require.NoError(t, err)
+						var decoded Coverage
+						require.NoError(t, xml.Unmarshal(data, &decoded))
+						require.Equal(t, int64(4), decoded.LinesValid)
+						require.Equal(t, int64(2), decoded.LinesCovered)
+						require.Equal(t, float32(0.5), decoded.LineRate)
+						require.Len(t, decoded.Packages, 1)
+						require.Equal(t, float32(0.5), decoded.Packages[0].LineRate)
+						require.Len(t, decoded.Packages[0].Classes, 2)
+						for i, class := range decoded.Packages[0].Classes {
+							require.Equal(t, []string{"a.go", "b.go"}[i], class.Filename)
+							require.Len(t, class.Methods, 3)
+							expectedHits := int64(hits)
+							secondHits := int64(0)
+							if sharedBlock {
+								secondHits = int64(hits)
+								if mode != "set" {
+									expectedHits *= 2
+								}
+							}
+							require.Equal(t, Lines{{Number: 3, Hits: expectedHits}, {Number: 4}}, class.Lines)
+							require.Equal(t, int64(2), class.NumLines())
+							require.Equal(t, int64(1), class.NumLinesWithHits())
+							require.Equal(t, float32(0.5), class.LineRate)
+							require.Equal(t, "A", class.Methods[0].Name)
+							require.Equal(t, Lines{{Number: 3, Hits: expectedHits}}, class.Methods[0].Lines)
+							require.Equal(t, "B", class.Methods[1].Name)
+							require.Equal(t, Lines{{Number: 3, Hits: secondHits}}, class.Methods[1].Lines)
+							require.Equal(t, Lines{{Number: 4}}, class.Methods[2].Lines)
+						}
+					})
+				}
+			}
+		}
+	}
+}
 
 func TestPackageInitializerClosures(t *testing.T) {
 	for _, expression := range []string{
@@ -228,7 +346,7 @@ func TestHitRate(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			method := &Method{Lines: test.lines}
-			class := &Class{Methods: []*Method{{}, method}}
+			class := &Class{Methods: []*Method{{}, method}, Lines: test.lines}
 			pkg := &Package{Classes: []*Class{{}, class}}
 			cov := &Coverage{Packages: []*Package{{}, pkg}}
 			for _, scope := range []struct {
